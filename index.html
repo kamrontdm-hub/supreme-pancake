@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<title>Mini Clash</title>
+<meta name="claude:search" content="Mini Clash — o'zbek tilidagi 2D strategik o'yin (tower defense). 10x10 yashil maydonda Asosiy Qal'a va Oltin koni bor; oltin yig'ib, To'p, Devor va qo'shimcha Oltin koni qurasiz, binolarni 5–6 darajagacha yangilaysiz, ta'mirlaysiz yoki sotasiz, Muz minorasi bilan dushmanni sekinlatasiz, ovoz effektlari bor, har 20 soniyada chetdan hujum qiladigan qizil dushmanlarni to'xtatasiz. Rang-barang, telefon va kompyuterga moslashgan; Clash of Clans uslubidagi mini o'yin.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mini Clash"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#4b1a6e">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg1:#3f6ee8;--bg2:#8a3fd1;--panel:rgba(255,255,255,.2);--ink:#fff;--gold:#ffd23f;--frame:#8a5a2b;--card1:#5a3fd0;--card2:#2b1c70;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg1:#1b1650;--bg2:#4b1a6e;--panel:rgba(0,0,0,.3);--card1:#3a2a9a;--card2:#1a1046}}
+:root[data-theme="dark"]{--bg1:#1b1650;--bg2:#4b1a6e;--panel:rgba(0,0,0,.3);--card1:#3a2a9a;--card2:#1a1046}
+html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;height:100%;display:flex;flex-direction:column;background-color:var(--bg1);background-image:linear-gradient(160deg,var(--bg1),var(--bg2));color:var(--ink);font-family:'Fredoka','Trebuchet MS',system-ui,sans-serif;user-select:none;-webkit-user-select:none;touch-action:manipulation;overflow:hidden}
+#hud{display:flex;gap:6px;padding:10px 10px 4px;align-items:center}
+.chip{flex:none;display:flex;align-items:center;gap:6px;background:var(--panel);border-radius:14px;padding:6px 10px;font-weight:700;font-size:15px;border:0;color:inherit;font-family:inherit}
+.chip.hp{flex:1;min-width:0}
+button.chip{cursor:pointer;font-size:18px;padding:6px 8px}
+#gold{color:var(--gold)}
+.bar{flex:1;height:12px;border-radius:8px;background:rgba(0,0,0,.35);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:8px}
+#hpb{width:100%;background:linear-gradient(90deg,#34d058,#a3f06b);transition:width .2s}
+#tm{padding:2px 12px 4px;font-size:13px;font-weight:700;display:flex;align-items:center;gap:8px}
+#tmb{width:0;background:linear-gradient(90deg,#ffd23f,#ff7a3d)}
+#wrap{flex:1;min-height:0;position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden}
+#c{display:block;border-radius:12px;box-shadow:0 0 0 6px var(--frame),0 14px 34px rgba(0,0,0,.45);touch-action:none;cursor:pointer}
+#wrap.warn #c{animation:wr .45s infinite alternate}
+@keyframes wr{to{box-shadow:0 0 0 6px #ff3b30,0 0 44px #ff3b30}}
+#toast{position:absolute;top:8px;left:50%;transform:translate(-50%,-16px);opacity:0;pointer-events:none;background:rgba(20,12,60,.88);padding:8px 16px;border-radius:20px;font-weight:700;font-size:15px;transition:.25s;white-space:nowrap;max-width:94%;overflow:hidden;text-overflow:ellipsis}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+#tb{display:flex;gap:6px;padding:8px 12px 12px;justify-content:center}
+.tool{flex:1;max-width:150px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px;border-radius:18px;border:3px solid transparent;background:var(--panel);color:inherit;font-family:inherit;font-size:15px;cursor:pointer;text-align:center;transition:.15s}
+.tool canvas{width:42px;height:42px;flex:none}
+.tool b{display:block;line-height:1.1;font-size:13px}
+.tool small{font-size:15px;font-weight:700;color:var(--gold)}
+.tool.sel{border-color:var(--gold);background:rgba(255,210,63,.28);transform:translateY(-3px)}
+.tool.poor{opacity:.55}
+#sel{display:flex;align-items:center;gap:6px;margin:2px 12px 0;height:60px;padding:4px 8px;border-radius:14px;background:var(--panel);font-size:12px;font-weight:700;line-height:1.25}#seli{flex:1;min-width:0}#sel .big{margin:0;padding:6px 8px;min-width:46px;font-size:14px;line-height:1.15;border-radius:12px;white-space:nowrap;box-shadow:0 3px 0 #b8700b}#sel #rpb{background:linear-gradient(180deg,#a8f7a8,#3fc65a);box-shadow:0 3px 0 #1f7a33}#sel #slb{background:linear-gradient(180deg,#ffa3a3,#e8453c);box-shadow:0 3px 0 #8a1f19}.big:disabled{opacity:.5;box-shadow:none;cursor:default}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+#ov{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(10,6,40,.62);backdrop-filter:blur(6px);z-index:9;padding:16px}
+#ov.on{display:flex}
+.card{max-width:420px;width:100%;max-height:100%;overflow:auto;background:linear-gradient(170deg,var(--card1),var(--card2));border-radius:26px;padding:22px 20px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.5);border:3px solid rgba(255,255,255,.18)}
+.card h1{margin:0 0 10px;font-size:40px;line-height:1.05;color:var(--gold);text-shadow:0 3px 0 #b8560b,0 8px 18px rgba(0,0,0,.4)}
+.card p{margin:6px 0;font-size:17px}
+.rules{list-style:none;margin:8px 0 16px;padding:0;text-align:left}
+.rules li{display:flex;gap:10px;align-items:center;margin:8px 0;font-size:16px;line-height:1.25}
+.rules li>:first-child{font-size:26px;width:34px;text-align:center;flex:none}
+.big{margin-top:6px;padding:12px 28px;border:0;border-radius:18px;font:700 20px 'Fredoka','Trebuchet MS',sans-serif;color:#3a1d00;background:linear-gradient(180deg,#ffe36b,#ffb320);box-shadow:0 5px 0 #b8700b;cursor:pointer}
+.big:active{transform:translateY(3px);box-shadow:0 2px 0 #b8700b}
+@media (prefers-reduced-motion:reduce){#wrap.warn #c{animation:none}}
+</style>
+</head>
+<body>
+<header id="hud">
+ <div class="chip">🪙 <b id="gold">0</b></div>
+ <div class="chip">🌊 <b id="wave">0</b></div>
+ <div class="chip hp">🏰<div class="bar"><i id="hpb"></i></div></div>
+ <button id="mt" class="chip" aria-label="Ovoz">🔊</button><button id="pz" class="chip" aria-label="Pauza">⏸</button>
+</header>
+<div id="tm"><span id="tmt">Keyingi hujum: 20 soniya</span><div class="bar"><i id="tmb"></i></div></div>
+<div id="sel"><div id="seli"></div><button id="upb" class="big" hidden></button><button id="rpb" class="big" hidden></button><button id="slb" class="big" hidden></button></div>
+<main id="wrap"><canvas id="c" aria-label="O'yin maydoni"></canvas><div id="toast"></div></main>
+<footer id="tb">
+ <button class="tool" data-t="cannon"><canvas width="96" height="96"></canvas><span><b>To'p</b><small>🪙 60</small></span></button>
+ <button class="tool" data-t="wall"><canvas width="96" height="96"></canvas><span><b>Devor</b><small>🪙 25</small></span></button>
+ <button class="tool" data-t="mine"><canvas width="96" height="96"></canvas><span><b>Koni</b><small>🪙 100</small></span></button>
+ <button class="tool" data-t="ice"><canvas width="96" height="96"></canvas><span><b>Muz minorasi</b><small>🪙 80</small></span></button>
+</footer>
+<div id="ov"><div class="card"><h1 id="ot"></h1><div id="ob"></div><button id="obtn" class="big"></button></div></div>
+<script>
+"use strict";
+const G=10,U=100,COST={cannon:60,wall:25,ice:80},$=i=>document.getElementById(i);
+const cv=$("c"),wrap=$("wrap"),tools=[...document.querySelectorAll(".tool")];
+const MAX={castle:6,mine:5,cannon:5,wall:5,ice:3},NAME={castle:"Asosiy Qal'a",mine:"Oltin koni",cannon:"To'p",wall:"Devor",ice:"Muz minorasi"};
+const UC={castle:[0,200,350,500,700,900],mine:[0,60,120,200,320],cannon:[0,50,90,140,200],wall:[0,20,40,60,90],ice:[0,60,120]};
+const LC=["#ffd23f","#6ee7ff","#7dff7d","#ff8ad4","#ff5a4d"],WC=["#cdb892","#b7c0cc","#8fb8e8","#e6b95c","#c58bff"];
+const mh=b=>({castle:60+30*(b.lv-1),mine:14+6*(b.lv-1),cannon:10+4*(b.lv-1),wall:16+12*(b.lv-1),ice:12+4*(b.lv-1)})[b.type];
+const st=(b,l)=>({castle:`Ombor ${500+200*(l-1)}`,mine:`+${3+2*(l-1)} oltin/s`,cannon:`Zarba ${l}`,wall:`Mustahkamlik ${16+12*(l-1)}`,ice:`Sekinlash ${25+10*l}%`})[b.type];
+const cap=()=>500+200*(castle.lv-1),prod=b=>3+2*(b.lv-1),nm=()=>blds.filter(b=>b.type==="mine").length,cost=t=>t==="mine"?100*nm():COST[t];
+let g=cv.getContext("2d"),k=1,grid,blds,enemies,bullets,parts,floats,gold,wave,timer,kills,time,castle,sel,fullT=0;
+let running=false,paused=false,over=false,tool=null,hover=null,best=0,tt;
+try{best=+localStorage.getItem("mc_best")||0}catch(e){}
+
+/* ---------- holat ---------- */
+function add(b){blds.push(b);for(let j=0;j<(b.h||1);j++)for(let i=0;i<(b.w||1);i++)grid[b.y+j][b.x+i]=b}
+const mk=(t,c,r)=>t==="cannon"?{type:t,lv:1,x:c,y:r,hp:10,max:10,cd:0,ang:-1,rec:0,flash:0}:t==="wall"?{type:t,lv:1,x:c,y:r,hp:16,max:16,flash:0}:t==="ice"?{type:t,lv:1,x:c,y:r,hp:12,max:12,flash:0}:{type:t,lv:1,x:c,y:r,w:1,h:1,hp:14,max:14,flash:0,pulse:0,broken:false,fix:0,acc:0};
+const addG=n=>{gold=Math.min(cap(),gold+n)};
+let AC=null,muted=false;try{muted=localStorage.getItem("mc_mute")==="1"}catch(e){}
+function au(){try{if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume()}catch(e){}}
+document.addEventListener("pointerdown",au);
+function tone(f,f2,d,ty,vol,at){
+ const t=AC.currentTime+(at||0),o=AC.createOscillator(),v=AC.createGain();
+ o.type=ty;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);
+ v.gain.setValueAtTime(vol,t);v.gain.exponentialRampToValueAtTime(.001,t+d);
+ o.connect(v);v.connect(AC.destination);o.start(t);o.stop(t+d+.03);
+}
+const SF={shot:()=>{tone(520,130,.12,"triangle",.14);tone(90,50,.1,"sine",.12)},coin:()=>{tone(988,0,.1,"sine",.1);tone(1319,0,.22,"sine",.1,.07)},kill:()=>{tone(300,70,.22,"triangle",.16);tone(700,1050,.1,"sine",.07,.02)},up:()=>[523,659,784,1047].forEach((f,i)=>tone(f,0,.16,"triangle",.1,i*.07)),build:()=>{tone(220,110,.14,"square",.05);tone(330,0,.09,"sine",.08,.05)},wave:()=>{tone(196,0,.35,"sawtooth",.06);tone(147,0,.5,"sawtooth",.06,.3)},over:()=>[392,330,262,196].forEach((f,i)=>tone(f,0,.3,"triangle",.12,i*.2))},LT={},GP={shot:.05,coin:.1,kill:.05};
+function sfx(n){if(muted)return;const w=performance.now()/1000;if(w-(LT[n]||0)<(GP[n]||0))return;LT[n]=w;au();if(AC)try{SF[n]()}catch(e){}}
+function reset(){
+ grid=Array.from({length:G},()=>Array(G).fill(null));
+ blds=[];enemies=[];bullets=[];parts=[];floats=[];
+ gold=120;wave=0;timer=20;kills=0;time=0;fullT=0;sel=null;over=false;paused=false;tool=null;sync();
+ castle={type:"castle",lv:1,x:4,y:4,w:2,h:2,hp:60,max:60,flash:0};
+ 
+ add(castle);add(mk("mine",6,5));
+}
+function toast(m){const t=$("toast");t.textContent=m;t.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>t.classList.remove("on"),1900)}
+function sync(){tools.forEach(b=>b.classList.toggle("sel",b.dataset.t===tool))}
+function burst(x,y,c,n=8,sp=3){for(let i=0;i<n;i++){const a=Math.random()*6.28,v=(.4+Math.random())*sp;parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:.55,c,r:3+Math.random()*5})}}
+function fl(x,y,txt,col="#ffd23f"){floats.push({x,y,txt,col,l:1})}
+
+function place(c,r){
+ if(!tool)return toast("Pastdan To'p yoki Devor tanlang");
+ if(grid[r][c])return toast("Bu katak band!");
+ if(tool==="mine"&&nm()>=3)return toast("Ko'pi bilan 3 ta oltin koni!");if(gold<cost(tool))return toast("Oltin yetarli emas!");
+ gold-=cost(tool);
+ const o=mk(tool,c,r);o.inv=cost(tool);add(o);sfx("build");
+ burst(c+.5,r+.5,"#fff",8,2);
+}
+function spawnWave(){sfx("wave");
+ wave++;const n=Math.min(2+wave,24),hp=3+Math.floor(wave*1.2),sp=Math.min(.5+wave*.03,1),dm=1+Math.floor(wave/6);
+ toast(`⚔️ ${wave}-to'lqin: dushmanlar hujumda!`);
+ for(let i=0;i<n;i++){
+  const s=Math.random()*4|0,p=Math.random()*G;let x,y;
+  if(s===0){x=p;y=-.4}else if(s===1){x=G+.4;y=p}else if(s===2){x=p;y=G+.4}else{x=-.4;y=p}
+  enemies.push({x,y,hp,max:hp,sp,dm,cd:0,flash:0,wob:Math.random()*6,wait:i*.6,dx:0,dy:0});
+ }
+}
+function destroy(b){
+ if(b===castle){castle.hp=0;burst(5,5,"#ff8a3d",30,4);end();return}
+ if(b.type==="mine"){b.broken=true;b.fix=12;b.hp=0;burst(b.x+.5,b.y+.5,"#ffd23f",14,3);toast("⛏️ Oltin koni shikastlandi! 12 soniyada tiklanadi");return}
+ blds.splice(blds.indexOf(b),1);grid[b.y][b.x]=null;burst(b.x+.5,b.y+.5,"#c9b48f",14,3);
+}
+function killE(e){addG(8);sfx("kill");kills++;burst(e.x,e.y,"#ff4d4d",12,3.5);burst(e.x,e.y,"#ffd23f",5,2);fl(e.x,e.y-.3,"+8")}
+
+/* ---------- yangilash ---------- */
+function update(dt){
+ time+=dt;
+ for(const m of blds){if(m.type!=="mine")continue;if(m.broken){m.fix-=dt;if(m.fix<=0){m.broken=false;m.hp=m.max;toast("⛏️ Oltin koni tiklandi!")}}
+ else if(gold<cap()){m.acc+=dt;if(m.acc>=1){m.acc-=1;addG(prod(m));sfx("coin");fl(m.x+.5,m.y+.1,"+"+prod(m))}}}
+ if(gold>=cap()&&time>fullT){fullT=time+10;toast("📦 Ombor to'la! Asosiy uyni yangilang")}
+ const ices=blds.filter(b=>b.type==="ice");
+ timer-=dt;if(timer<=0){timer+=20;spawnWave()}
+ for(const e of enemies){
+  if((e.wait-=dt)>0)continue;
+  e.wob+=dt*9;e.sl=1;for(const t of ices)if(Math.hypot(e.x-t.x-.5,e.y-t.y-.5)<2.8)e.sl=Math.min(e.sl,.75-.1*t.lv);
+  const dx=5-e.x,dy=5-e.y,d=Math.hypot(dx,dy)||1,ux=dx/d,uy=dy/d;e.dx=ux;e.dy=uy;
+  const c=Math.floor(e.x+ux*.32),r=Math.floor(e.y+uy*.32);
+  let b=c>=0&&c<G&&r>=0&&r<G?grid[r][c]:null;if(b&&b.broken)b=null;
+  if(b){e.cd-=dt*e.sl;if(e.cd<=0){e.cd=.6;b.hp-=e.dm;b.flash=.15;burst(e.x+ux*.4,e.y+uy*.4,"#fff",3,1.5);if(b.hp<=0)destroy(b)}}
+  else{e.x+=ux*e.sp*e.sl*dt;e.y+=uy*e.sp*e.sl*dt}
+ }
+ for(const b of blds){
+  if(b.type!=="cannon")continue;
+  b.cd-=dt;const cx=b.x+.5,cy=b.y+.5;let best=null,bd=2.8;
+  for(const e of enemies){if(e.wait>0)continue;const d=Math.hypot(e.x-cx,e.y-cy);if(d<bd){bd=d;best=e}}
+  if(best){b.ang=Math.atan2(best.y-cy,best.x-cx);
+   if(b.cd<=0){b.cd=.5;b.rec=1;bullets.push({x:cx+Math.cos(b.ang)*.55,y:cy+Math.sin(b.ang)*.55,t:best,d:b.lv});sfx("shot");burst(cx+Math.cos(b.ang)*.6,cy+Math.sin(b.ang)*.6,"#ffd23f",3,1.5)}}
+ }
+ for(const q of bullets){
+  const t=q.t;if(t.hp<=0){q.dead=1;continue}
+  const dx=t.x-q.x,dy=t.y-q.y,d=Math.hypot(dx,dy);
+  if(d<.25){t.hp-=q.d;t.flash=.12;q.dead=1;burst(t.x,t.y,"#ffb703",4,2);if(t.hp<=0)killE(t)}
+  else{q.x+=dx/d*9*dt;q.y+=dy/d*9*dt}
+ }
+ bullets=bullets.filter(q=>!q.dead);enemies=enemies.filter(e=>e.hp>0);
+}
+function fx(dt){
+ for(const p of parts){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=.94;p.vy*=.94;p.l-=dt}
+ parts=parts.filter(p=>p.l>0);
+ for(const f of floats){f.y-=dt*.7;f.l-=dt}
+ floats=floats.filter(f=>f.l>0);
+ for(const b of blds){b.flash=Math.max(0,b.flash-dt);if(b.rec)b.rec=Math.max(0,b.rec-dt*6);if(b.pulse)b.pulse=Math.max(0,b.pulse-dt*4)}
+ for(const e of enemies)e.flash=Math.max(0,e.flash-dt);
+}
+function end(){sfx("over");
+ over=true;try{best=Math.max(best,wave);localStorage.setItem("mc_best",best)}catch(e){}
+ setTimeout(()=>ov("💥 Qal'a vayron bo'ldi!",`<p>To'lqinlar: <b>${wave}</b></p><p>Mag'lub etilgan dushmanlar: <b>${kills}</b></p><p>Rekord: <b>${best}</b> to'lqin</p>`,"Qayta o'ynash",()=>{reset();running=true}),900);
+}
+
+/* ---------- chizish ---------- */
+function rr(x,y,w,h,r){g.beginPath();g.roundRect(x,y,w,h,r)}
+function tri(a,b,c,d,e,f){g.beginPath();g.moveTo(a,b);g.lineTo(c,d);g.lineTo(e,f);g.closePath();g.fill()}
+function hpbar(x,y,w,f){g.fillStyle="rgba(0,0,0,.5)";rr(x,y,w,12,6);g.fill();g.fillStyle=f>.5?"#4cd964":f>.25?"#ffcc00":"#ff3b30";rr(x+2,y+2,Math.max(1,(w-4)*f),8,4);g.fill()}
+function board(){
+ for(let r=0;r<G;r++)for(let c=0;c<G;c++){
+  g.fillStyle=(r+c)&1?"#74d34f":"#84e35e";g.fillRect(c*U,r*U,U,U);
+  const h=(c*37+r*91+c*r*13)%23,x=c*U,y=r*U;
+  if(h<3){g.strokeStyle="rgba(20,110,30,.35)";g.lineWidth=4;g.beginPath();g.moveTo(x+20+h*22,y+38);g.lineTo(x+26+h*22,y+54);g.lineTo(x+32+h*22,y+38);g.moveTo(x+70-h*8,y+78);g.lineTo(x+75-h*8,y+90);g.lineTo(x+80-h*8,y+78);g.stroke()}
+  else if(h===5||h===9){g.fillStyle=h===5?"#ff8fc7":"#fff";g.beginPath();g.arc(x+78,y+24,7,0,7);g.fill();g.fillStyle="#ffd23f";g.beginPath();g.arc(x+78,y+24,3,0,7);g.fill()}
+ }
+ g.strokeStyle="rgba(0,70,0,.12)";g.lineWidth=2;g.beginPath();
+ for(let i=1;i<G;i++){g.moveTo(i*U,0);g.lineTo(i*U,G*U);g.moveTo(0,i*U);g.lineTo(G*U,i*U)}g.stroke();
+}
+function dCastle(b,t){
+ const x=b.x*U,y=b.y*U;
+ g.fillStyle="rgba(0,0,0,.28)";rr(x+8,y+20,192,182,16);g.fill();
+ g.lineWidth=5;g.strokeStyle="#5f6c96";
+ g.fillStyle="#aab6d6";rr(x+2,y+52,52,146,8);g.fill();g.stroke();rr(x+146,y+52,52,146,8);g.fill();g.stroke();
+ g.fillStyle="#c3cdea";rr(x+40,y+30,120,168,10);g.fill();g.stroke();
+ g.fillStyle="#e8453c";tri(x-4,y+56,x+60,y+56,x+28,y+14);tri(x+140,y+56,x+204,y+56,x+172,y+14);
+ g.fillStyle="#d8e0f5";for(let i=0;i<5;i++)g.fillRect(x+44+i*24,y+20,16,14);
+ g.fillStyle="#5b3b1d";g.beginPath();g.moveTo(x+72,y+198);g.lineTo(x+72,y+150);g.arc(x+100,y+150,28,Math.PI,0);g.lineTo(x+128,y+198);g.closePath();g.fill();
+ g.strokeStyle="#c58b3a";g.lineWidth=3;g.beginPath();for(let i=0;i<3;i++){g.moveTo(x+84+i*16,y+128);g.lineTo(x+84+i*16,y+198)}g.stroke();
+ g.fillStyle="#2b2f55";rr(x+90,y+70,20,34,10);g.fill();rr(x+16,y+96,20,30,10);g.fill();rr(x+164,y+96,20,30,10);g.fill();
+ g.strokeStyle="#6b4a2a";g.lineWidth=4;g.beginPath();g.moveTo(x+100,y+30);g.lineTo(x+100,y+2);g.stroke();
+ const w=Math.sin(t*5)*4;g.fillStyle="#ffd23f";g.beginPath();g.moveTo(x+100,y+2);g.quadraticCurveTo(x+118,y+2+w,x+138,y+10);g.lineTo(x+100,y+22);g.fill();
+ if(b.hp<b.max)hpbar(x+20,y+206,120,b.hp/b.max);
+}
+function dMine(b,t){
+ const x=b.x*U+50,y=b.y*U+54,s=1+b.pulse*.18;
+ g.save();g.translate(x,y);g.scale(s,s);if(b.broken)g.globalAlpha=.5;
+ g.fillStyle="rgba(0,0,0,.25)";g.beginPath();g.ellipse(0,36,46,12,0,0,7);g.fill();
+ const gr=g.createLinearGradient(0,-40,0,36);gr.addColorStop(0,"#b08462");gr.addColorStop(1,"#6b4a33");
+ g.fillStyle=gr;g.beginPath();g.moveTo(-44,36);g.quadraticCurveTo(-48,-38,0,-40);g.quadraticCurveTo(48,-38,44,36);g.closePath();g.fill();g.strokeStyle="#4a3224";g.lineWidth=4;g.stroke();
+ g.fillStyle="#2a1b12";g.beginPath();g.ellipse(0,20,18,16,0,Math.PI,0);g.lineTo(18,36);g.lineTo(-18,36);g.fill();
+ [[-27,-6,9],[25,-14,8],[-8,-26,7],[31,10,7],[-32,18,6]].forEach(([a,c,r])=>{g.fillStyle="#ffd23f";g.beginPath();g.arc(a,c,r,0,7);g.fill();g.fillStyle="#fff6b0";g.beginPath();g.arc(a-r/3,c-r/3,r/3,0,7);g.fill()});
+ const sp=(Math.sin(t*4)+1)/2;g.strokeStyle=`rgba(255,255,255,${sp})`;g.lineWidth=3;g.beginPath();g.moveTo(25,-26);g.lineTo(25,-4);g.moveTo(14,-15);g.lineTo(36,-15);g.stroke();
+ g.restore();
+ if(b.broken){g.font="40px sans-serif";g.textAlign="center";g.fillText("⏳",b.x*U+50,b.y*U+60)}
+ else if(b.hp<b.max)hpbar(b.x*U+14,b.y*U-4,72,b.hp/b.max);
+}
+function dCannon(x,y,ang,rec,sc,lv){
+ g.save();g.translate(x,y);g.scale(sc||1,sc||1);
+ g.fillStyle="rgba(0,0,0,.25)";g.beginPath();g.ellipse(4,30,40,14,0,0,7);g.fill();
+ const gr=g.createRadialGradient(-10,-10,5,0,0,40);gr.addColorStop(0,"#8a9bc8");gr.addColorStop(1,"#3c4a72");
+ g.fillStyle=gr;g.beginPath();g.arc(0,0,37,0,7);g.fill();g.lineWidth=5;g.strokeStyle="#2a3354";g.stroke();
+ g.rotate(ang);g.save();g.translate(-rec*9,0);
+ const bg=g.createLinearGradient(0,-16,0,16);bg.addColorStop(0,"#656b8a");bg.addColorStop(.5,"#2b2f45");bg.addColorStop(1,"#15182a");
+ g.fillStyle=bg;rr(-8,-15,60,30,8);g.fill();
+ g.fillStyle=LC[(lv||1)-1];g.fillRect(32,-17,8,34);g.fillStyle="#0b0d18";rr(46,-12,10,24,4);g.fill();g.restore();
+ g.fillStyle="#ffd23f";g.beginPath();g.arc(0,0,11,0,7);g.fill();g.fillStyle="#b8700b";g.beginPath();g.arc(0,0,5,0,7);g.fill();
+ g.restore();
+}
+function dWall(x,y,lv){
+ g.fillStyle="rgba(0,0,0,.25)";rr(x+8,y+12,88,86,10);g.fill();
+ g.fillStyle=WC[(lv||1)-1];rr(x+4,y+6,92,86,10);g.fill();g.strokeStyle="#7d6a4c";g.lineWidth=4;g.stroke();
+ g.lineWidth=3;g.beginPath();
+ g.moveTo(x+6,y+34);g.lineTo(x+94,y+34);g.moveTo(x+6,y+62);g.lineTo(x+94,y+62);
+ g.moveTo(x+50,y+8);g.lineTo(x+50,y+34);g.moveTo(x+28,y+34);g.lineTo(x+28,y+62);g.moveTo(x+72,y+34);g.lineTo(x+72,y+62);g.moveTo(x+50,y+62);g.lineTo(x+50,y+90);g.stroke();
+ g.fillStyle="rgba(255,255,255,.38)";rr(x+8,y+9,84,9,5);g.fill();
+}
+function dIce(x,y,lv,t){
+ g.save();g.translate(x,y);
+ g.fillStyle="rgba(0,0,0,.25)";g.beginPath();g.ellipse(4,32,38,13,0,0,7);g.fill();
+ g.fillStyle="#5d7db0";g.beginPath();g.arc(0,8,34,0,7);g.fill();g.strokeStyle="#2f4a7a";g.lineWidth=5;g.stroke();
+ const gr=g.createLinearGradient(0,-46,0,26);gr.addColorStop(0,"#e8fbff");gr.addColorStop(1,"#4fc3f7");
+ g.fillStyle=gr;g.strokeStyle="#1d6fa8";g.lineWidth=4;g.beginPath();g.moveTo(0,-46);g.lineTo(22,-8);g.lineTo(0,26);g.lineTo(-22,-8);g.closePath();g.fill();g.stroke();
+ g.strokeStyle="rgba(255,255,255,.8)";g.lineWidth=3;g.beginPath();g.moveTo(0,-46);g.lineTo(0,26);g.moveTo(-22,-8);g.lineTo(22,-8);g.stroke();
+ g.globalAlpha=.5+.3*Math.sin(t*3);g.strokeStyle="#b8f1ff";g.beginPath();g.arc(0,0,40+lv*3,0,7);g.stroke();
+ g.restore();
+}
+function dEnemy(e){
+ const x=e.x*U,y=e.y*U,w=1+Math.sin(e.wob)*.07;
+ g.save();g.translate(x,y);g.fillStyle="rgba(0,0,0,.25)";g.beginPath();g.ellipse(0,26,24,8,0,0,7);g.fill();g.scale(1/w,w);
+ const gr=g.createRadialGradient(-8,-10,4,0,0,30);gr.addColorStop(0,e.flash>0?"#fff":"#ff7b7b");gr.addColorStop(1,e.flash>0?"#ffd0d0":"#d4141f");
+ g.fillStyle=gr;g.beginPath();g.arc(0,0,28,0,7);g.fill();if(e.sl<1){g.fillStyle="rgba(90,200,255,.55)";g.fill()}g.strokeStyle="#7a0f1a";g.lineWidth=4;g.stroke();
+ g.fillStyle="#fff";g.beginPath();g.arc(-10,-4,8,0,7);g.arc(10,-4,8,0,7);g.fill();
+ g.fillStyle="#111";g.beginPath();g.arc(-10+e.dx*3,-4+e.dy*3,4,0,7);g.arc(10+e.dx*3,-4+e.dy*3,4,0,7);g.fill();
+ g.strokeStyle="#4a0710";g.lineWidth=4;g.lineCap="round";g.beginPath();g.moveTo(-20,-18);g.lineTo(-4,-12);g.moveTo(20,-18);g.lineTo(4,-12);g.moveTo(-8,14);g.lineTo(8,14);g.stroke();
+ g.restore();
+ if(e.hp<e.max)hpbar(x-24,y-48,48,e.hp/e.max);
+}
+function lab(txt,x,y){
+ g.font="700 32px Fredoka,'Trebuchet MS',sans-serif";g.textAlign="center";g.textBaseline="middle";
+ const w=g.measureText(txt).width+26;g.fillStyle="rgba(20,16,60,.66)";rr(x-w/2,y-20,w,40,20);g.fill();g.fillStyle="#fff";g.fillText(txt,x,y+2);
+}
+function draw(T){
+ g.setTransform(k,0,0,k,0,0);g.lineCap="butt";board();
+ const hv=tool&&hover&&hover.c>=0&&hover.c<G&&hover.r>=0&&hover.r<G?hover:null;
+ if(hv){const ok=!grid[hv.r][hv.c]&&gold>=cost(tool)&&(tool!=="mine"||nm()<3);g.fillStyle=ok?"rgba(255,255,255,.4)":"rgba(255,60,60,.45)";g.fillRect(hv.c*U,hv.r*U,U,U)}
+ for(const b of blds){
+  if(b.type==="castle")dCastle(b,T);else if(b.type==="mine")dMine(b,T);
+  else if(b.type==="wall")dWall(b.x*U,b.y*U,b.lv);else if(b.type==="ice")dIce(b.x*U+50,b.y*U+50,b.lv,T);else dCannon(b.x*U+50,b.y*U+50,b.ang,b.rec,.95,b.lv);
+  if(b.flash>0){g.fillStyle="rgba(255,255,255,.45)";rr(b.x*U+4,b.y*U+4,(b.w||1)*U-8,(b.h||1)*U-8,12);g.fill()}
+  if(b.type==="wall"||b.type==="cannon"||b.type==="ice"){if(b.hp<b.max)hpbar(b.x*U+14,b.y*U-4,72,b.hp/b.max)}
+  if(b.lv>1||b.type==="castle"||b.type==="mine"){const bx=b.x*U+16,by=b.y*U+16;g.fillStyle="#ffd23f";g.strokeStyle="#7a4a00";g.lineWidth=4;g.beginPath();g.arc(bx,by,17,0,7);g.fill();g.stroke();g.fillStyle="#3a1d00";g.font="800 26px Fredoka,sans-serif";g.textAlign="center";g.textBaseline="middle";g.fillText(b.lv,bx,by+2)}
+ }
+ if(sel&&blds.includes(sel)){g.strokeStyle="#ffd23f";g.lineWidth=6;g.setLineDash([16,10]);rr(sel.x*U+2,sel.y*U+2,(sel.w||1)*U-4,(sel.h||1)*U-4,14);g.stroke();if(sel.type==="cannon"||sel.type==="ice"){g.strokeStyle="rgba(255,255,255,.8)";g.lineWidth=4;g.beginPath();g.arc((sel.x+.5)*U,(sel.y+.5)*U,2.8*U,0,7);g.stroke()}g.setLineDash([])}
+ if([3,4,5,6].every(c=>!grid[3][c]))lab("Asosiy Qal'a",500,360);if([5,6,7].every(c=>!grid[6][c]))lab("Oltin koni",650,632);
+ for(const e of enemies)if(e.wait<=0)dEnemy(e);
+ for(const q of bullets){g.fillStyle="#ff9d00";g.beginPath();g.arc(q.x*U,q.y*U,8+q.d*2,0,7);g.fill();g.fillStyle="#fff3a0";g.beginPath();g.arc(q.x*U-2,q.y*U-2,5,0,7);g.fill()}
+ for(const p of parts){g.globalAlpha=Math.max(0,p.l/.55);g.fillStyle=p.c;g.beginPath();g.arc(p.x*U,p.y*U,p.r,0,7);g.fill()}
+ g.globalAlpha=1;
+ if(hv){
+  const cx=(hv.c+.5)*U,cy=(hv.r+.5)*U;
+  if(tool==="cannon"||tool==="ice"){g.fillStyle="rgba(255,255,255,.14)";g.strokeStyle="rgba(255,255,255,.85)";g.lineWidth=4;g.setLineDash([14,10]);g.beginPath();g.arc(cx,cy,2.8*U,0,7);g.fill();g.stroke();g.setLineDash([]);g.globalAlpha=.7;if(tool==="ice")dIce(cx,cy,1,T);else dCannon(cx,cy,-1,0,.95)}
+  else if(tool==="mine"){g.globalAlpha=.7;dMine({x:hv.c,y:hv.r,hp:1,max:1,pulse:0},T)}else{g.globalAlpha=.7;dWall(hv.c*U,hv.r*U)}
+  g.globalAlpha=1;
+ }
+ g.font="800 38px Fredoka,'Trebuchet MS',sans-serif";g.textAlign="center";g.textBaseline="middle";g.lineWidth=7;g.lineJoin="round";
+ for(const f of floats){g.globalAlpha=Math.min(1,f.l*1.6);g.strokeStyle="#3a2200";g.strokeText(f.txt,f.x*U,f.y*U);g.fillStyle=f.col;g.fillText(f.txt,f.x*U,f.y*U)}
+ g.globalAlpha=1;
+}
+let selS="";const put=(e,h)=>{if(e._h!==h){e._h=h;e.innerHTML=h}},rcost=b=>Math.ceil((b.max-b.hp)*({castle:1.5,wall:.6}[b.type]||1)),sval=b=>Math.floor((b.inv||0)*.5);
+function selUI(){
+ const b=sel,i=$("seli"),u=$("upb"),rp=$("rpb"),sl=$("slb");let s;
+ if(!b||!blds.includes(b)){sel=null;s="Bino ustiga bosing — yangilash. Yangi bino uchun pastdan tanlang.";u.hidden=rp.hidden=sl.hidden=true}
+ else{const L=b.lv,nx=L<MAX[b.type],c=nx?UC[b.type][L]:0;
+  s=`<b>${NAME[b.type]}</b> · ${L}/${MAX[b.type]}-daraja<br>${st(b,L)}${nx?" → "+st(b,L+1):""} · ❤️ ${Math.ceil(b.hp)}/${b.max}`;
+  u.hidden=false;put(u,nx?`⬆️<br>${c}`:"MAX");u.disabled=!nx||gold<c;const rc=rcost(b),sv=sval(b);rp.hidden=false;sl.hidden=b.type==="castle";put(rp,`🔧<br>${rc||"✓"}`);rp.disabled=!rc||gold<rc;put(sl,`💰<br>+${sv}`)}
+ if(s!==selS){selS=s;i.innerHTML=s}
+}
+function hud(){
+ $("gold").textContent=Math.floor(gold)+"/"+cap();$("wave").textContent=wave;
+ $("hpb").style.width=Math.max(0,castle.hp/castle.max*100)+"%";
+ $("tmt").textContent=`Keyingi hujum: ${Math.ceil(timer)} soniya`;
+ const tb=$("tmb");tb.style.width=(1-timer/20)*100+"%";tb.style.background=timer<5?"linear-gradient(90deg,#ff7a3d,#ff2d3d)":"";
+ wrap.classList.toggle("warn",running&&!over&&timer<3);
+ tools.forEach(b=>{const t=b.dataset.t,full=t==="mine"&&nm()>=3;b.classList.toggle("poor",full||gold<cost(t));b.querySelector("small").textContent="🪙 "+(full?"MAX":cost(t))});selUI();
+}
+
+/* ---------- boshqaruv ---------- */
+function ov(t,b,btn,fn){$("ot").innerHTML=t;$("ob").innerHTML=b;$("obtn").textContent=btn;$("obtn").onclick=()=>{$("ov").classList.remove("on");fn()};$("ov").classList.add("on");$("obtn").focus()}
+function cellAt(e){const R=cv.getBoundingClientRect();return{c:Math.floor((e.clientX-R.left)/R.width*G),r:Math.floor((e.clientY-R.top)/R.height*G)}}
+cv.addEventListener("pointermove",e=>{hover=cellAt(e)});
+cv.addEventListener("pointerleave",()=>{hover=null});
+cv.addEventListener("pointerup",e=>{if(e.pointerType==="touch")hover=null});
+cv.addEventListener("pointerdown",e=>{
+ if(!running||paused||over)return;
+ const{c,r}=cellAt(e);hover={c,r};if(c<0||c>=G||r<0||r>=G)return;
+ const b=grid[r][c];
+ if(!tool&&b){sel=b;if(b.type==="mine"&&!b.broken){addG(5);sfx("coin");b.pulse=1;fl(b.x+.5,b.y,"+5");burst(b.x+.5,b.y+.5,"#ffd23f",6,2.5)}return}
+ if(tool)place(c,r);else sel=null;
+});
+tools.forEach(b=>{
+ const x=b.querySelector("canvas").getContext("2d"),og=g;g=x;g.scale(.96,.96);
+ if(b.dataset.t==="cannon")dCannon(50,52,-.6,0,.95);else if(b.dataset.t==="mine")dMine({x:0,y:0,hp:1,max:1,pulse:0},0);else if(b.dataset.t==="ice")dIce(50,52,1,0);else dWall(0,0);g=og;
+ b.onclick=()=>{tool=tool===b.dataset.t?null:b.dataset.t;sel=null;sync();if(tool)toast("Bo'sh katakka bosing")};
+});
+addEventListener("keydown",e=>{if(e.key==="1")tool="cannon";else if(e.key==="2")tool="wall";else if(e.key==="3")tool="mine";else if(e.key==="4")tool="ice";else if(e.key==="Escape")tool=null;else return;sync()});
+$("rpb").onclick=()=>{
+ const b=sel;if(!b||over||paused)return;const c=rcost(b);if(!c)return;
+ if(gold<c)return toast("Oltin yetarli emas!");
+ gold-=c;b.hp=b.max;b.broken=false;b.flash=.3;sfx("up");
+ burst(b.x+(b.w||1)/2,b.y+(b.h||1)/2,"#7dff7d",12,3);toast("🔧 Ta'mirlandi!");
+};
+$("slb").onclick=()=>{
+ const b=sel,s=$("slb");if(!b||over||paused||b.type==="castle")return;
+ if(b.type==="mine"&&nm()<2)return toast("Oxirgi oltin konini sotib bo'lmaydi!");
+ const n=performance.now();if(s._b!==b||n>s._t){s._b=b;s._t=n+2500;return toast("Sotish uchun yana bir marta bosing")}
+ const v=sval(b);addG(v);blds.splice(blds.indexOf(b),1);grid[b.y][b.x]=null;sel=null;
+ burst(b.x+.5,b.y+.5,"#ffd23f",14,3);fl(b.x+.5,b.y,"+"+v);sfx("coin");toast(`💰 ${NAME[b.type]} sotildi: +${v}`);
+};
+$("mt").onclick=()=>{muted=!muted;$("mt").textContent=muted?"🔇":"🔊";try{localStorage.setItem("mc_mute",muted?1:0)}catch(e){}if(!muted){au();sfx("coin")}};
+$("upb").onclick=()=>{
+ const b=sel;if(!b||over||paused||b.lv>=MAX[b.type])return;
+ const c=UC[b.type][b.lv];if(gold<c)return toast("Oltin yetarli emas!");
+ gold-=c;b.inv=(b.inv||0)+c;b.lv++;b.max=mh(b);b.hp=b.max;b.flash=.35;sfx("up");
+ burst(b.x+(b.w||1)/2,b.y+(b.h||1)/2,"#ffd23f",18,3.5);toast(`⬆️ ${NAME[b.type]}: ${b.lv}-daraja!`);
+};
+document.addEventListener("visibilitychange",()=>{if(document.hidden)$("pz").click()});
+$("pz").onclick=()=>{if(!running||over||paused)return;paused=true;ov("⏸ Pauza","<p>O'yin to'xtatildi</p>","Davom etish",()=>{paused=false})};
+
+function rs(){
+ const s=Math.max(120,Math.floor(Math.min(wrap.clientWidth,wrap.clientHeight)-20)),d=Math.min(devicePixelRatio||1,2);
+ cv.style.width=cv.style.height=s+"px";cv.width=cv.height=Math.round(s*d);k=cv.width/(G*U);
+}
+new ResizeObserver(rs).observe(wrap);addEventListener("resize",rs);
+
+let last=0;
+function loop(ts){
+ const dt=Math.min(.05,(ts-last)/1000||0);last=ts;
+ if(!paused){if(running&&!over)update(dt);fx(dt)}
+ draw(ts/1000);hud();requestAnimationFrame(loop);
+}
+const RULES=`<p>Qal'ani dushmanlardan himoya qiling!</p><ul class="rules">
+<li><span>🏰</span><span><b>Asosiy Qal'a</b> — uni yo'qotsangiz o'yin tugaydi</span></li>
+<li><span>⛏️</span><span><b>Oltin koni</b> — oltin beradi, ustiga bossangiz +5 bonus</span></li>
+<li><span>💣</span><span><b>To'p</b> (60 oltin) — dushmanlarga o'q otadi</span></li>
+<li><span>🧱</span><span><b>Devor</b> (25 oltin) — dushmanni to'xtatib turadi</span></li><li><span>⬆️</span><span><b>Yangilash</b> — binoni bosing va darajasini oshiring: Qal'a 6, boshqalar 5 gacha. Konini 3 tagacha qurasiz</span></li><li><span>❄️</span><span><b>Muz minorasi</b> (80 oltin) — dushmanlarni sekinlatadi</span></li><li><span>🔧</span><span>Bino ustida <b>Ta'mirlash</b> va <b>Sotish</b> tugmalari bor</span></li>
+<li><span>🔴</span><span><b>Dushmanlar</b> har 20 soniyada maydon chetidan hujum qiladi</span></li></ul>`;
+try{
+ const c=document.createElement("canvas");c.width=c.height=192;const x=c.getContext("2d");
+ x.fillStyle="#5a3fd0";x.fillRect(0,0,192,192);x.font="120px serif";x.textAlign="center";x.textBaseline="middle";x.fillText("🏰",96,104);
+ const u=c.toDataURL("image/png"),m=URL.createObjectURL(new Blob([JSON.stringify({name:"Mini Clash",short_name:"Mini Clash",start_url:location.href,display:"standalone",orientation:"portrait",background_color:"#2b1c70",theme_color:"#4b1a6e",icons:[{src:u,sizes:"192x192",type:"image/png"}]})],{type:"application/manifest+json"}));
+ document.head.insertAdjacentHTML("beforeend",`<link rel="apple-touch-icon" href="${u}"><link rel="manifest" href="${m}">`);
+}catch(e){}
+$("mt").textContent=muted?"🔇":"🔊";
+reset();rs();requestAnimationFrame(loop);
+ov("Mini Clash",RULES,"O'yinni boshlash",()=>{running=true});
+</script>
+</body>
+</html>
